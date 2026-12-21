@@ -36,16 +36,16 @@ const ac=[
 [152,200,264,350,200,264,350,460,264,350,460,608,350,460,608,800],
 [230,304,400,528,304,400,528,700,400,528,700,920,528,700,920,1216],
 [350,460,608,800,460,608,800,1056,608,800,1056,1400,800,1056,1400,1840]]
-const labels=['岗位名称','价值量','岗位类型','专业理论知识','管理诀窍','人际技能','思维环境','思维难度','行动自由度','结果影响','责任规模','智能水平','解决问题','职务责任','第一权重','第二权重','原评分','分差','定档备注']
-const widths=[23,12,11,17,11,11,14,11,16,11,11,11,11,11,11,11,12,12,32]
-const main=sheet('下拉评估',[['海氏岗位价值评估    /    下拉模板'],['蓝字可修改。点击 C 至 K 列下拉选档，B 列自动出分。第 5 至 54 行可填 50 个岗位。'],[],labels,...Array.from({length:50},()=>[])],widths,[0,2,3])
-const orig=sheet('原评分',[['原评分存档    /    将评估页 A 至 N 列复制到此页第 3 行起，仅粘贴值'],labels.slice(0,14),...Array.from({length:50},()=>[])],widths.slice(0,14),[0,1])
-orig.getRange('B3:B52').setNumberFormat('0.00');orig.getRange('M3:M52').setNumberFormat('0%')
+const labels=['部门','岗位名称','价值量','岗位类型','专业理论知识','管理诀窍','人际技能','思维环境','思维难度','行动自由度','结果影响','责任规模','智能水平','解决问题','职务责任','第一权重','第二权重','原评分','分差','定档备注']
+const widths=[15,23,12,11,17,11,11,14,11,16,11,11,11,11,11,11,11,12,12,32]
+const main=sheet('下拉评估',[['海氏岗位价值评估    /    下拉模板'],['蓝字可修改。A 列填部门，B 列填岗位，D 至 L 列下拉选档，C 列自动出分。第 5 至 54 行可填 50 个岗位。'],[],labels,...Array.from({length:50},()=>[])],widths,[0,2,3])
+const orig=sheet('原评分',[['原评分存档    /    将评估页 A 至 O 列复制到此页第 3 行起，仅粘贴值'],labels.slice(0,15),...Array.from({length:50},()=>[])],widths.slice(0,15),[0,1])
+orig.getRange('C3:C52').setNumberFormat('0.00');orig.getRange('N3:N52').setNumberFormat('0%')
 const guide=sheet('选档说明',[
 ['使用方法    /    先按实际权责选档，再对照原评分'],
 ['项目','判断要点','操作与示例'],
-['新增及修改','首张表A列输入岗位，C至K列选档，S列可记录理由。','选中单元格后点右侧箭头。请仅粘贴值，保留下拉设置。'],
-['对照与恢复','首次定档后把评估页 A5:N54 复制到原评分 A3，仅粘贴值。用唯一岗位名匹配，未存档时分差留空。','从原评分页复制对应行的C到K列，在首张表选择性粘贴为值。'],
+['新增及修改','首张表A列填部门，B列填岗位，D至L列选档，T列可记录理由。','选中单元格后点右侧箭头。请仅粘贴值，保留下拉设置。'],
+['对照与恢复','首次定档后把评估页 A5:O54 复制到原评分 A3，仅粘贴值。按部门和岗位匹配，未存档或重复时分差留空。','从原评分页复制对应行的D到L列，在首张表选择性粘贴为值。'],
 ['计算规则','价值量 = 智能水平 ×（1＋解决问题能力）× 第一权重 ＋ 职务责任 × 第二权重。','显示两位小数，计算保留精度。选项不全时暂不出分。'],
 ['上山型','主动争取客户、订单或经营机会。','第一权重 40%    第二权重 60%'],
 ['平路型','按稳定流程和交付标准执行或支持。','第一权重 50%    第二权重 50%'],
@@ -71,45 +71,53 @@ matrix('智能矩阵','01   智能水平    /    专业理论知识 × 管理诀
 matrix('思维矩阵','02   解决问题能力    /    思维环境 × 思维难度    ·    取上值','思维环境',opts[4],opts[5],ps).getRange('B3:F10').setNumberFormat('0%')
 matrix('责任矩阵','03   职务责任    /    行动自由度 × 责任规模 × 结果影响    ·    取中值','行动自由度',opts[6],pair(8,7),ac)
 const g=x=>main.getRange(x)
-for(const [range,name,color] of [['A3:B3','岗位与结果','#13364E'],['C3:C3','选类型','#2B6280'],['D3:F3','01    智能水平','#276994'],['G3:H3','02    解决问题','#485793'],['I3:K3','03    职务责任','#146E72'],['L3:P3','自动查分与权重','#28425C'],['Q3:S3','与原评分对比','#47566B']]){
- const r=g(range);if(range!=='C3:C3')r.merge();r.values=[[name]];r.format.fill=color;r.format.horizontalAlignment='center'
+for(const [range,name,color] of [['A3:C3','岗位与结果','#13364E'],['D3:D3','选类型','#2B6280'],['E3:G3','01    智能水平','#276994'],['H3:I3','02    解决问题','#485793'],['J3:L3','03    职务责任','#146E72'],['M3:Q3','自动查分与权重','#28425C'],['R3:T3','与原评分对比','#47566B']]){
+ const r=g(range);if(range!=='D3:D3')r.merge();r.values=[[name]];r.format.fill=color;r.format.horizontalAlignment='center'
 }
-g('A2:S2').format.rowHeight=25
-g('A4:S54').format.horizontalAlignment='center'
-g('A5:S54').format.rowHeight=32
-for(const addr of ['A5:A54','C5:K54','S5:S54']){g(addr).format.font={color:'#135BB5',size:10};g(addr).format.fill='#EAF4FF'}
-for(let i=5;i<=54;i+=2)for(const c of ['A','C','S'])g(c+i+':'+(c==='C'?'K':c)+i).format.fill='#F5FAFF'
-g('B5:B54').format.fill='#D6F3E9';g('B5:B54').format.font={bold:true,color:'#00624F',size:12}
-for(const a of ['B5:B54','Q5:R54'])g(a).setNumberFormat('0.00')
-for(const a of ['M5:M54','O5:P54'])g(a).setNumberFormat('0%')
-main.freezePanes.freezeRows(4);main.freezePanes.freezeColumns(2)
-opts.forEach((values,j)=>{let c='CDEFGHIJK'[j];g(c+'5:'+c+'54').dataValidation={rule:{type:'list',values},allowBlank:true,errorAlert:{style:'stop',title:'选项无效',message:'请从下拉列表选择。'}}})
+g('A2:T2').format.rowHeight=25
+g('A4:T54').format.horizontalAlignment='center'
+g('A5:T54').format.rowHeight=32
+for(const addr of ['A5:B54','D5:L54','T5:T54']){g(addr).format.font={color:'#135BB5',size:10};g(addr).format.fill='#EAF4FF'}
+for(let i=5;i<=54;i+=2)for(const c of ['A','B','D','T'])g(c+i+':'+(c==='D'?'L':c)+i).format.fill='#F5FAFF'
+g('C5:C54').format.fill='#D6F3E9';g('C5:C54').format.font={bold:true,color:'#00624F',size:12}
+for(const a of ['C5:C54','R5:S54'])g(a).setNumberFormat('0.00')
+for(const a of ['N5:N54','P5:Q54'])g(a).setNumberFormat('0%')
+main.freezePanes.freezeRows(4);main.freezePanes.freezeColumns(3)
+opts.forEach((values,j)=>{let c='DEFGHIJKL'[j];g(c+'5:'+c+'54').dataValidation={rule:{type:'list',values},allowBlank:true,errorAlert:{style:'stop',title:'选项无效',message:'请从下拉列表选择。'}}})
 for(let i=5;i<=54;i++){
 const look=(s,end,n,x,y)=>'=IFERROR(INDEX('+s+'!$B$3:$'+end+'$'+n+',MATCH('+x+i+','+s+'!$A$3:$A$'+n+',0),MATCH('+y+','+s+'!$B$2:$'+end+'$2,0)),"")'
-g('L'+i+':R'+i).formulas=[[
-look('智能矩阵','P',10,'D','E'+i+'&"／"&F'+i),
-look('思维矩阵','F',10,'G','H'+i),
-look('责任矩阵','Q',11,'I','K'+i+'&"／"&J'+i),
-'=IF(C@="上山型",40%,IF(C@="平路型",50%,IF(C@="下山型",70%,"")))',
-'=IF(ISNUMBER(O@),1-O@,"")',
-'=IFERROR(IF(AND(A@<>"",VLOOKUP(A@,原评分!$A$3:$B$52,2,FALSE)>0,ISNUMBER(VLOOKUP(A@,原评分!$A$3:$B$52,2,FALSE))),VLOOKUP(A@,原评分!$A$3:$B$52,2,FALSE),""),"")',
-'=IF(COUNT(B@,Q@)=2,ROUND(B@-Q@,8),"")'].map(x=>x.replaceAll('@',i))]
-g('B'+i).formulas=[['=IF(A@="","",IF(COUNT(L@:P@)=5,L@*(1+M@)*O@+N@*P@,"待选档"))'.replaceAll('@',i)]]
+g('M'+i+':S'+i).formulas=[[
+look('智能矩阵','P',10,'E','F'+i+'&"／"&G'+i),
+look('思维矩阵','F',10,'H','I'+i),
+look('责任矩阵','Q',11,'J','L'+i+'&"／"&K'+i),
+'=IF(D@="上山型",40%,IF(D@="平路型",50%,IF(D@="下山型",70%,"")))',
+'=IF(ISNUMBER(P@),1-P@,"")',
+'=IF(AND(A@<>"",B@<>"",COUNTIFS(原评分!$A$3:$A$52,A@,原评分!$B$3:$B$52,B@)=1),SUMIFS(原评分!$C$3:$C$52,原评分!$A$3:$A$52,A@,原评分!$B$3:$B$52,B@),"")',
+'=IF(COUNT(C@,R@)=2,ROUND(C@-R@,8),"")'].map(x=>x.replaceAll('@',i))]
+g('C'+i).formulas=[['=IF(B@="","",IF(COUNT(M@:Q@)=5,M@*(1+N@)*P@+O@*Q@,"待选档"))'.replaceAll('@',i)]]
 }
 
 function test(values, expected) {
-  g('A5').values = [['Test']]
-  g('C5:K5').values = [values]
+  g('B5').values = [['Test']]
+  g('D5:L5').values = [values]
   w.recalculate()
-  assert.equal(g('B5').values[0][0], expected)
+  assert.equal(g('C5').values[0][0], expected)
 }
 const sample = ['上山型','高等业务','相关','重要','标准化','中间型','一般性规范','分摊','微小']
 test(sample,148.8)
+orig.getRange('A3:C4').values=[['A','Test',148.8],['B','Test',172.2]]
+for(const [dept,score] of [['A',148.8],['B',172.2]]){
+  g('A5').values=[[dept]]
+  w.recalculate()
+  assert.equal(g('R5').values[0][0],score)
+}
+orig.getRange('A3:C4').values=[[null,null,null],[null,null,null]]
+g('A5').values=[[null]]
 sample[6]='有指导'
 test(sample,172.2)
 sample[6]=null
 test(sample,'待选档')
-g('A5').values=[[null]]
-g('C5:K5').values=[Array(9).fill(null)]
+g('B5').values=[[null]]
+g('D5:L5').values=[Array(9).fill(null)]
 w.recalculate()
 await (await SpreadsheetFile.exportXlsx(w)).save(process.argv[2] || 'hay-evaluation.xlsx')
